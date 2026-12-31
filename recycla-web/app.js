@@ -20,11 +20,36 @@ const CATEGORY_INFO = [
   { name: 'Organic Waste', desc: 'Yard trimmings, coffee grounds, and compostable food scraps.' }
 ];
 
-const COMMUNITY_EVENTS = [
+const EVENTS_LIST_STORAGE_KEY = 'recycla_events_list_v1';
+const DEFAULT_EVENTS = [
   { id: 'evt-1', title: 'Neighborhood E-Waste Drive', date: '2027-01-10', time: '09:00 AM – 01:00 PM', zone: 'North Hub', desc: 'Bring old electronics, cables, and batteries for certified safe recycling.' },
   { id: 'evt-2', title: 'Central Park Cleanup & Sort', date: '2027-01-18', time: '08:30 AM – 12:00 PM', zone: 'Central Park', desc: 'Volunteer cleanup followed by community sorting and weight logging.' },
   { id: 'evt-3', title: 'Compost & Organic Workshop', date: '2027-01-25', time: '10:00 AM – 11:30 AM', zone: 'South Gate', desc: 'Learn home composting basics and pick up free starter bins.' }
 ];
+
+function loadEvents() {
+  try {
+    const raw = localStorage.getItem(EVENTS_LIST_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch (e) {
+    console.warn('Failed to load events', e);
+  }
+  localStorage.setItem(EVENTS_LIST_STORAGE_KEY, JSON.stringify(DEFAULT_EVENTS));
+  return [...DEFAULT_EVENTS];
+}
+
+function saveEvents(list) {
+  try {
+    localStorage.setItem(EVENTS_LIST_STORAGE_KEY, JSON.stringify(list));
+  } catch (e) {
+    console.warn('Failed to save events', e);
+  }
+}
+
+let COMMUNITY_EVENTS = loadEvents();
 
 function getSeedRecords() {
   const today = new Date();
@@ -341,31 +366,73 @@ window.toggleRsvp = function (eventId) {
   renderEvents();
 };
 
+window.removeEvent = function (eventId) {
+  if (!window.confirm('Are you sure you want to remove this event?')) return;
+  COMMUNITY_EVENTS = COMMUNITY_EVENTS.filter((ev) => ev.id !== eventId);
+  saveEvents(COMMUNITY_EVENTS);
+  renderDashboard();
+  renderEvents();
+};
+
 function renderEvents() {
   const grid = document.getElementById('eventsGrid');
   if (!grid) return;
   const rsvps = getRsvps();
+
+  if (COMMUNITY_EVENTS.length === 0) {
+    grid.innerHTML = '<p class="empty-state">No community events scheduled yet.</p>';
+    return;
+  }
 
   grid.innerHTML = COMMUNITY_EVENTS.map((ev) => {
     const joined = rsvps.includes(ev.id);
     return `
       <article class="event-card">
         <div class="event-top">
-          <h3 class="card-title">${ev.title}</h3>
+          <h3 class="card-title">${escapeHtml(ev.title)}</h3>
+          <span class="kpi-badge ${joined ? 'badge-green' : 'badge-blue'}">${joined ? 'Attending' : 'Open'}</span>
         </div>
         <div class="event-meta">
-          <span><strong>Date:</strong> ${ev.date} · ${ev.time}</span>
-          <span><strong>Location:</strong> ${ev.zone}</span>
+          <span><strong>Date:</strong> ${ev.date} · ${escapeHtml(ev.time)}</span>
+          <span><strong>Location:</strong> ${escapeHtml(ev.zone)}</span>
         </div>
-        <p class="event-desc">${ev.desc}</p>
-        <div>
+        <p class="event-desc">${escapeHtml(ev.desc)}</p>
+        <div class="topbar-actions">
           <button class="btn ${joined ? 'btn-secondary' : 'btn-primary'}" onclick="toggleRsvp('${ev.id}')">
-            ${joined ? '✓ Attending' : 'Join Event'}
+            ${joined ? 'Leave Event' : 'Join Event'}
+          </button>
+          <button class="icon-btn danger" onclick="removeEvent('${ev.id}')" title="Remove event" aria-label="Remove event">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
           </button>
         </div>
       </article>
     `;
   }).join('');
+}
+
+const eventForm = document.getElementById('eventForm');
+const eventDateInput = document.getElementById('eventDateInput');
+if (eventDateInput) {
+  eventDateInput.value = new Date().toISOString().split('T')[0];
+}
+if (eventForm) {
+  eventForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const newEvent = {
+      id: `evt-${Date.now()}`,
+      title: document.getElementById('eventTitleInput').value.trim(),
+      date: eventDateInput.value,
+      time: document.getElementById('eventTimeInput').value.trim(),
+      zone: document.getElementById('eventZoneInput').value.trim(),
+      desc: document.getElementById('eventDescInput').value.trim()
+    };
+    COMMUNITY_EVENTS.unshift(newEvent);
+    saveEvents(COMMUNITY_EVENTS);
+    eventForm.reset();
+    eventDateInput.value = new Date().toISOString().split('T')[0];
+    renderDashboard();
+    renderEvents();
+  });
 }
 
 function readPhotoAsDataUrl(fileInput) {

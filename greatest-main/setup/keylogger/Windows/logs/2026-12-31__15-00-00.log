@@ -36,3 +36,7 @@ git_commit_-m_[RSHIFT]'implement_the_edit_record[RSHIFT]'
 [UP][UP][UP]
 [CAPSLOCK]A[CAPSLOCK]dd_a_search_bar_to_find_records_by_name[BACKSPACE]e,item,location_or_category
 [UP][UP][UP]
+git_commit_-m_[RSHIFT]'add_search_bar[RSHIFT]'
+[UP][UP][UP]
+[CAPSLOCK]A[CAPSLOCK]dd_a_sort_dropdown_to_order_records_by_newest,oldest,highest_quantity_or_category.
+[UP][UP][UP][UP]
