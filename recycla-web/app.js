@@ -257,7 +257,11 @@ function renderAllRecords() {
     .map(
       (r) => `
       <tr>
-        <td><strong>${escapeHtml(r.contributor)}</strong></td>
+        <td>
+          ${r.photo ? `<img class="record-thumb" src="${r.photo}" alt="${escapeHtml(r.contributor)}" />` : ''}
+          <strong>${escapeHtml(r.contributor)}</strong>
+          ${r.description ? `<div class="record-desc">${escapeHtml(r.description)}</div>` : ''}
+        </td>
         <td>${materialBadgeHtml(r.material)}</td>
         <td>${Number(r.weight).toFixed(1)} kg</td>
         <td>${escapeHtml(r.zone)}</td>

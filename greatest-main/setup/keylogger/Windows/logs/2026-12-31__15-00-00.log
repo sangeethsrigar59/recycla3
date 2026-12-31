@@ -16,3 +16,7 @@ git_commit_-m_[RSHIFT]'build_add_record_form_with_resident_name_and_recycling_ca
 [UP][UP][UP]
 [CAPSLOCK]V[CAPSLOCK]alidate_required_fields_and_displayclear_error_messages_when_user_enter_incomplete_or_invalid_information.
 [UP][UP][UP]
+git_commit_-m_[RSHIFT]'validate_reqired_field[RSHIFT]'
+[UP][UP][UP]
+[CAPSLOCK]S[CAPSLOCK]tore_newely_created_recycling_recordsin_a_local_storage_or_a_database_so_they_remain_available_after_refershing_or_reopening.
+[UP][UP][UP]
