@@ -12,3 +12,7 @@ ggit_add_.
 [UP][UP][UP]
 [CAPSLOCK]B[CAPSLOCK]uild_a_form_to_add_a_recycling_record_with_a_resident_name,category,item_description,quantity,date,description[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]location_and_optional_photo.
 [UP][UP][UP][UP]
+git_commit_-m_[RSHIFT]'build_add_record_form_with_resident_name_and_recycling_category[RSHIFT]'
+[UP][UP][UP]
+[CAPSLOCK]V[CAPSLOCK]alidate_required_fields_and_displayclear_error_messages_when_user_enter_incomplete_or_invalid_information.
+[UP][UP][UP]
