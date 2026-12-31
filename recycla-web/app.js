@@ -371,9 +371,80 @@ const pageDateInput = document.getElementById('pageDateInput');
 if (pageDateInput) {
   pageDateInput.value = new Date().toISOString().split('T')[0];
 }
+function setFieldError(inputId, message) {
+  const input = document.getElementById(inputId);
+  const errEl = document.getElementById(`err-${inputId}`);
+  if (input) input.classList.toggle('input-error', Boolean(message));
+  if (errEl) errEl.textContent = message || '';
+}
+
+function validatePageRecordForm() {
+  let valid = true;
+  const contributor = document.getElementById('pageContributorInput').value.trim();
+  const material = document.getElementById('pageMaterialInput').value;
+  const weightRaw = document.getElementById('pageWeightInput').value;
+  const weight = parseFloat(weightRaw);
+  const description = document.getElementById('pageDescriptionInput').value.trim();
+  const zone = document.getElementById('pageZoneInput').value.trim();
+  const date = document.getElementById('pageDateInput').value;
+
+  if (contributor.length < 2) {
+    setFieldError('pageContributorInput', 'Please enter a resident name (at least 2 characters).');
+    valid = false;
+  } else {
+    setFieldError('pageContributorInput', '');
+  }
+
+  if (!material) {
+    setFieldError('pageMaterialInput', 'Please select a recycling category.');
+    valid = false;
+  } else {
+    setFieldError('pageMaterialInput', '');
+  }
+
+  if (!weightRaw || Number.isNaN(weight) || weight <= 0) {
+    setFieldError('pageWeightInput', 'Please enter a valid quantity greater than 0 kg.');
+    valid = false;
+  } else {
+    setFieldError('pageWeightInput', '');
+  }
+
+  if (description.length < 3) {
+    setFieldError('pageDescriptionInput', 'Please enter an item description (at least 3 characters).');
+    valid = false;
+  } else {
+    setFieldError('pageDescriptionInput', '');
+  }
+
+  if (zone.length < 2) {
+    setFieldError('pageZoneInput', 'Please enter a drop-off location.');
+    valid = false;
+  } else {
+    setFieldError('pageZoneInput', '');
+  }
+
+  if (!date) {
+    setFieldError('pageDateInput', 'Please select a valid date.');
+    valid = false;
+  } else {
+    setFieldError('pageDateInput', '');
+  }
+
+  return valid;
+}
+
 if (pageRecordForm) {
+  ['pageContributorInput', 'pageMaterialInput', 'pageWeightInput', 'pageDescriptionInput', 'pageZoneInput', 'pageDateInput'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('input', () => setFieldError(id, ''));
+      el.addEventListener('change', () => setFieldError(id, ''));
+    }
+  });
+
   pageRecordForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (!validatePageRecordForm()) return;
     const photo = await readPhotoAsDataUrl(document.getElementById('pagePhotoInput'));
     const newRecord = {
       id: `rec-${Date.now()}`,

@@ -192,10 +192,11 @@
                 <p class="card-subtitle">Record a new community recycling contribution</p>
               </div>
             </div>
-            <form id="pageRecordForm" class="modal-form">
+            <form id="pageRecordForm" class="modal-form" novalidate>
               <div class="form-group">
                 <label for="pageContributorInput">Resident Name</label>
                 <input type="text" id="pageContributorInput" required placeholder="e.g., Maya Lin (Apt 4B)" />
+                <span class="field-error" id="err-pageContributorInput"></span>
               </div>
               <div class="form-row">
                 <div class="form-group">
@@ -208,24 +209,29 @@
                     <option value="Organic Waste">Organic Waste</option>
                     <option value="E-Waste">E-Waste</option>
                   </select>
+                  <span class="field-error" id="err-pageMaterialInput"></span>
                 </div>
                 <div class="form-group">
                   <label for="pageWeightInput">Quantity (kg)</label>
                   <input type="number" id="pageWeightInput" required min="0.1" step="0.1" placeholder="e.g., 4.5" />
+                  <span class="field-error" id="err-pageWeightInput"></span>
                 </div>
               </div>
               <div class="form-group">
                 <label for="pageDescriptionInput">Item Description</label>
                 <input type="text" id="pageDescriptionInput" required placeholder="e.g., 12 rinsed PET water bottles" />
+                <span class="field-error" id="err-pageDescriptionInput"></span>
               </div>
               <div class="form-row">
                 <div class="form-group">
                   <label for="pageZoneInput">Location</label>
                   <input type="text" id="pageZoneInput" list="locationOptions" required placeholder="e.g., North Hub" />
+                  <span class="field-error" id="err-pageZoneInput"></span>
                 </div>
                 <div class="form-group">
                   <label for="pageDateInput">Date</label>
                   <input type="date" id="pageDateInput" required />
+                  <span class="field-error" id="err-pageDateInput"></span>
                 </div>
               </div>
               <div class="form-group">

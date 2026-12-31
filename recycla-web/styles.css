@@ -664,6 +664,17 @@ body {
   color: var(--text-muted);
 }
 
+.field-error {
+  font-size: 0.78rem;
+  color: var(--danger);
+  min-height: 1em;
+}
+
+.input-error {
+  border-color: var(--danger) !important;
+  background-color: #fef2f2;
+}
+
 /* Modal */
 .modal-backdrop {
   position: fixed;
