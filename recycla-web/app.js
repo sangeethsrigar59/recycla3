@@ -256,7 +256,7 @@ function renderAllRecords() {
   tbody.innerHTML = filtered
     .map(
       (r) => `
-      <tr>
+      <tr class="record-row-clickable" onclick="openRecordDetail('${r.id}')">
         <td>
           ${r.photo ? `<img class="record-thumb" src="${r.photo}" alt="${escapeHtml(r.contributor)}" />` : ''}
           <strong>${escapeHtml(r.contributor)}</strong>
@@ -267,7 +267,7 @@ function renderAllRecords() {
         <td>${escapeHtml(r.zone)}</td>
         <td>${r.date}</td>
         <td class="text-right">
-          <button class="icon-btn danger" onclick="deleteRecord('${r.id}')" title="Delete record" aria-label="Delete record">
+          <button class="icon-btn danger" onclick="event.stopPropagation(); deleteRecord('${r.id}')" title="Delete record" aria-label="Delete record">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
           </button>
         </td>
@@ -532,6 +532,63 @@ document.getElementById('exportCsvBtn').addEventListener('click', () => {
   a.click();
   URL.revokeObjectURL(url);
 });
+
+// Record Details Modal
+const detailModal = document.getElementById('detailModal');
+const detailModalBody = document.getElementById('detailModalBody');
+
+window.openRecordDetail = function (id) {
+  const r = records.find((item) => item.id === id);
+  if (!r || !detailModal || !detailModalBody) return;
+
+  detailModalBody.innerHTML = `
+    ${r.photo ? `<img class="detail-photo" src="${r.photo}" alt="${escapeHtml(r.contributor)}" />` : ''}
+    <div class="detail-grid">
+      <div class="detail-item">
+        <span class="detail-label">Resident Name</span>
+        <span class="detail-value">${escapeHtml(r.contributor)}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Category</span>
+        <span class="detail-value">${materialBadgeHtml(r.material)}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Quantity</span>
+        <span class="detail-value">${Number(r.weight).toFixed(1)} kg</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Date</span>
+        <span class="detail-value">${r.date}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Location</span>
+        <span class="detail-value">${escapeHtml(r.zone)}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Photo</span>
+        <span class="detail-value">${r.photo ? 'Attached above' : 'No photo'}</span>
+      </div>
+    </div>
+    ${
+      r.description
+        ? `<div class="detail-item">
+             <span class="detail-label">Item Description</span>
+             <span class="detail-value">${escapeHtml(r.description)}</span>
+           </div>`
+        : ''
+    }
+  `;
+  detailModal.hidden = false;
+};
+
+if (detailModal) {
+  document.getElementById('closeDetailModalBtn').addEventListener('click', () => {
+    detailModal.hidden = true;
+  });
+  detailModal.addEventListener('click', (e) => {
+    if (e.target === detailModal) detailModal.hidden = true;
+  });
+}
 
 function escapeHtml(str) {
   return String(str)

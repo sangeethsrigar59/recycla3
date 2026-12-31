@@ -20,3 +20,7 @@ git_commit_-m_[RSHIFT]'validate_reqired_field[RSHIFT]'
 [UP][UP][UP]
 [CAPSLOCK]S[CAPSLOCK]tore_newely_created_recycling_recordsin_a_local_storage_or_a_database_so_they_remain_available_after_refershing_or_reopening.
 [UP][UP][UP]
+git_commit_-m_[RSHIFT]'verify_local_storage_persistence[RSHIFT]'
+[UP][UP][UP]
+create_a_rerecycling_records_page_that_displays_saved_records_in_organized_cards_or_table_rows.
+[UP][UP][UP][UP]
