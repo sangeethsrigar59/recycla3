@@ -1,0 +1,10 @@
+g[LCONTROL][LCONTROL][LCONTROL][LCONTROL][LCONTROL][LCONTROL]c[BACKSPACE]git_push_-u_origin_main
+git_pu;;[BACKSPACE][BACKSPACE]ll_--rebad[BACKSPACE]se_origin_main
+git_push_-u_origin_main
+git_stash_-u
+git_pull_--rebase_origin_main
+y
+y
+n
+git_pull_--rebase_origin_main
+git_stash_pop
