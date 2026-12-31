@@ -1,0 +1,371 @@
+const STORAGE_KEY = 'recycla_community_records_v1';
+const MONTHLY_GOAL_KG = 500;
+
+const MATERIAL_STYLES = {
+  Plastic: { color: '#2563eb', bg: '#dbeafe' },
+  Paper: { color: '#d97706', bg: '#fef3c7' },
+  Glass: { color: '#0d9488', bg: '#ccfbf1' },
+  Metal: { color: '#475569', bg: '#e2e8f0' },
+  'E-Waste': { color: '#7c3aed', bg: '#ede9fe' },
+  Organic: { color: '#16a34a', bg: '#dcfce7' }
+};
+
+function getSeedRecords() {
+  const today = new Date();
+  const fmt = (daysAgo) => {
+    const d = new Date(today);
+    d.setDate(d.getDate() - daysAgo);
+    return d.toISOString().split('T')[0];
+  };
+
+  return [
+    { id: 'rec-1', contributor: 'Maya Lin (Apt 4B)', material: 'Plastic', weight: 12.4, zone: 'North Hub', date: fmt(0) },
+    { id: 'rec-2', contributor: 'Greenwood Cafe', material: 'Paper', weight: 28.0, zone: 'Central Park', date: fmt(1) },
+    { id: 'rec-3', contributor: 'Carlos Mendez', material: 'Glass', weight: 15.5, zone: 'East Market', date: fmt(1) },
+    { id: 'rec-4', contributor: 'Priya Nair', material: 'E-Waste', weight: 8.2, zone: 'North Hub', date: fmt(2) },
+    { id: 'rec-5', contributor: 'Oak St. Co-op', material: 'Organic', weight: 34.0, zone: 'South Gate', date: fmt(3) },
+    { id: 'rec-6', contributor: 'Liam O’Connor', material: 'Metal', weight: 19.6, zone: 'Central Park', date: fmt(4) },
+    { id: 'rec-7', contributor: 'Maya Lin (Apt 4B)', material: 'Paper', weight: 9.5, zone: 'North Hub', date: fmt(5) },
+    { id: 'rec-8', contributor: 'Elena Rostova', material: 'Plastic', weight: 14.2, zone: 'East Market', date: fmt(6) }
+  ];
+}
+
+function loadRecords() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch (e) {
+    console.warn('Failed to load records from localStorage', e);
+  }
+  const seed = getSeedRecords();
+  saveRecords(seed);
+  return seed;
+}
+
+function saveRecords(records) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  } catch (e) {
+    console.warn('Failed to save records to localStorage', e);
+  }
+}
+
+let records = loadRecords();
+
+// Navigation
+const navButtons = document.querySelectorAll('[data-view]');
+const views = document.querySelectorAll('.view');
+const pageTitle = document.getElementById('pageTitle');
+
+const VIEW_TITLES = {
+  dashboard: 'Dashboard',
+  records: 'Recycling Records',
+  leaderboard: 'Leaderboard'
+};
+
+function switchView(viewName) {
+  navButtons.forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.view === viewName);
+  });
+  views.forEach((v) => {
+    v.classList.toggle('active', v.id === `view-${viewName}`);
+  });
+  pageTitle.textContent = VIEW_TITLES[viewName] || 'Dashboard';
+}
+
+navButtons.forEach((btn) => {
+  btn.addEventListener('click', () => switchView(btn.dataset.view));
+});
+
+document.getElementById('viewAllRecordsBtn').addEventListener('click', () => switchView('records'));
+
+// Render Dashboard
+function renderDashboard() {
+  const totalWeight = records.reduce((sum, r) => sum + Number(r.weight), 0);
+  const households = new Set(records.map((r) => r.contributor.trim().toLowerCase())).size;
+  const co2Saved = totalWeight * 2.1;
+
+  const byMaterial = {};
+  records.forEach((r) => {
+    byMaterial[r.material] = (byMaterial[r.material] || 0) + Number(r.weight);
+  });
+
+  const sortedMaterials = Object.entries(byMaterial).sort((a, b) => b[1] - a[1]);
+  const topMat = sortedMaterials[0];
+
+  document.getElementById('kpiTotalWeight').textContent = `${totalWeight.toFixed(1)} kg`;
+  document.getElementById('kpiRecordCount').textContent = `${records.length} logged drop-offs`;
+  document.getElementById('kpiHouseholds').textContent = households;
+  document.getElementById('kpiCo2').textContent = `${co2Saved.toFixed(1)} kg`;
+  document.getElementById('kpiTopMaterial').textContent = topMat ? topMat[0] : '—';
+  document.getElementById('kpiTopMaterialWeight').textContent = topMat ? `${topMat[1].toFixed(1)} kg collected` : '0 kg collected';
+
+  // Goal progress
+  const goalPct = Math.min(100, (totalWeight / MONTHLY_GOAL_KG) * 100);
+  document.getElementById('goalBar').style.width = `${goalPct.toFixed(0)}%`;
+  document.getElementById('goalText').textContent = `${totalWeight.toFixed(0)} / ${MONTHLY_GOAL_KG} kg`;
+
+  renderWeeklyChart();
+  renderMaterialBreakdown(sortedMaterials, totalWeight);
+  renderRecentRecords();
+}
+
+function renderWeeklyChart() {
+  const container = document.getElementById('weeklyChart');
+  const days = [];
+  const today = new Date();
+
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const iso = d.toISOString().split('T')[0];
+    const label = d.toLocaleDateString('en-US', { weekday: 'short' });
+    const daySum = records
+      .filter((r) => r.date === iso)
+      .reduce((sum, r) => sum + Number(r.weight), 0);
+    days.push({ label, value: daySum });
+  }
+
+  const maxVal = Math.max(...days.map((d) => d.value), 10);
+
+  container.innerHTML = days
+    .map((d) => {
+      const heightPx = Math.max(4, Math.round((d.value / maxVal) * 140));
+      return `
+        <div class="bar-col" title="${d.label}: ${d.value.toFixed(1)} kg">
+          <span class="bar-value">${d.value > 0 ? d.value.toFixed(0) : ''}</span>
+          <div class="bar-fill" style="height: ${heightPx}px"></div>
+          <span class="bar-label">${d.label}</span>
+        </div>
+      `;
+    })
+    .join('');
+}
+
+function renderMaterialBreakdown(sortedMaterials, totalWeight) {
+  const container = document.getElementById('materialBreakdown');
+  if (sortedMaterials.length === 0) {
+    container.innerHTML = '<p class="empty-state">No data yet.</p>';
+    return;
+  }
+
+  container.innerHTML = sortedMaterials
+    .map(([mat, weight]) => {
+      const pct = totalWeight > 0 ? (weight / totalWeight) * 100 : 0;
+      const style = MATERIAL_STYLES[mat] || { color: '#16a34a', bg: '#dcfce7' };
+      return `
+        <div class="breakdown-item">
+          <div class="breakdown-top">
+            <span>${mat}</span>
+            <span>${weight.toFixed(1)} kg (${pct.toFixed(0)}%)</span>
+          </div>
+          <div class="breakdown-track">
+            <div class="breakdown-fill" style="width: ${pct.toFixed(1)}%; background: ${style.color};"></div>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+}
+
+function materialBadgeHtml(material) {
+  const style = MATERIAL_STYLES[material] || { color: '#16a34a', bg: '#dcfce7' };
+  return `<span class="material-pill" style="color:${style.color}; background:${style.bg};">${material}</span>`;
+}
+
+function renderRecentRecords() {
+  const tbody = document.getElementById('recentRecordsBody');
+  const recent = [...records].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+  tbody.innerHTML = recent
+    .map(
+      (r) => `
+      <tr>
+        <td><strong>${escapeHtml(r.contributor)}</strong></td>
+        <td>${materialBadgeHtml(r.material)}</td>
+        <td>${Number(r.weight).toFixed(1)} kg</td>
+        <td>${escapeHtml(r.zone)}</td>
+        <td>${r.date}</td>
+      </tr>
+    `
+    )
+    .join('');
+}
+
+// Render All Records
+const searchInput = document.getElementById('searchInput');
+const materialFilter = document.getElementById('materialFilter');
+const sortFilter = document.getElementById('sortFilter');
+
+function renderAllRecords() {
+  const query = searchInput.value.trim().toLowerCase();
+  const mat = materialFilter.value;
+  const sortBy = sortFilter.value;
+
+  let filtered = records.filter((r) => {
+    const matchesQuery =
+      r.contributor.toLowerCase().includes(query) || r.zone.toLowerCase().includes(query);
+    const matchesMat = mat === 'All' || r.material === mat;
+    return matchesQuery && matchesMat;
+  });
+
+  filtered.sort((a, b) => {
+    if (sortBy === 'date-desc') return b.date.localeCompare(a.date);
+    if (sortBy === 'date-asc') return a.date.localeCompare(b.date);
+    if (sortBy === 'weight-desc') return Number(b.weight) - Number(a.weight);
+    if (sortBy === 'weight-asc') return Number(a.weight) - Number(b.weight);
+    return 0;
+  });
+
+  const tbody = document.getElementById('allRecordsBody');
+  const emptyState = document.getElementById('recordsEmptyState');
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '';
+    emptyState.hidden = false;
+    return;
+  }
+
+  emptyState.hidden = true;
+  tbody.innerHTML = filtered
+    .map(
+      (r) => `
+      <tr>
+        <td><strong>${escapeHtml(r.contributor)}</strong></td>
+        <td>${materialBadgeHtml(r.material)}</td>
+        <td>${Number(r.weight).toFixed(1)} kg</td>
+        <td>${escapeHtml(r.zone)}</td>
+        <td>${r.date}</td>
+        <td class="text-right">
+          <button class="icon-btn danger" onclick="deleteRecord('${r.id}')" title="Delete record" aria-label="Delete record">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          </button>
+        </td>
+      </tr>
+    `
+    )
+    .join('');
+}
+
+[searchInput, materialFilter, sortFilter].forEach((el) => {
+  el.addEventListener('input', renderAllRecords);
+  el.addEventListener('change', renderAllRecords);
+});
+
+window.deleteRecord = function (id) {
+  records = records.filter((r) => r.id !== id);
+  saveRecords(records);
+  renderAll();
+};
+
+// Render Leaderboard
+function renderLeaderboard() {
+  const totals = {};
+  records.forEach((r) => {
+    const key = r.contributor.trim();
+    if (!totals[key]) {
+      totals[key] = { name: key, weight: 0, count: 0 };
+    }
+    totals[key].weight += Number(r.weight);
+    totals[key].count += 1;
+  });
+
+  const sorted = Object.values(totals).sort((a, b) => b.weight - a.weight);
+  const container = document.getElementById('leaderboardList');
+
+  container.innerHTML = sorted
+    .map(
+      (item, idx) => `
+      <div class="leader-row">
+        <div class="leader-left">
+          <div class="leader-rank">${idx + 1}</div>
+          <div>
+            <div class="leader-name">${escapeHtml(item.name)}</div>
+            <div class="leader-meta">${item.count} drop-off${item.count === 1 ? '' : 's'}</div>
+          </div>
+        </div>
+        <div class="leader-weight">${item.weight.toFixed(1)} kg</div>
+      </div>
+    `
+    )
+    .join('');
+}
+
+// Modal Logic
+const modal = document.getElementById('recordModal');
+const recordForm = document.getElementById('recordForm');
+const dateInput = document.getElementById('dateInput');
+
+function openModal() {
+  dateInput.value = new Date().toISOString().split('T')[0];
+  modal.hidden = false;
+  document.getElementById('contributorInput').focus();
+}
+
+function closeModal() {
+  modal.hidden = true;
+  recordForm.reset();
+}
+
+document.getElementById('openModalBtn').addEventListener('click', openModal);
+document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+
+modal.addEventListener('click', (e) => {
+  if (e.target === modal) closeModal();
+});
+
+recordForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const newRecord = {
+    id: `rec-${Date.now()}`,
+    contributor: document.getElementById('contributorInput').value.trim(),
+    material: document.getElementById('materialInput').value,
+    weight: parseFloat(document.getElementById('weightInput').value),
+    zone: document.getElementById('zoneInput').value,
+    date: dateInput.value
+  };
+
+  records.unshift(newRecord);
+  saveRecords(records);
+  closeModal();
+  renderAll();
+});
+
+// Export CSV
+document.getElementById('exportCsvBtn').addEventListener('click', () => {
+  const headers = ['Contributor', 'Material', 'Weight (kg)', 'Zone', 'Date'];
+  const rows = records.map((r) => [
+    `"${r.contributor.replace(/"/g, '""')}"`,
+    r.material,
+    r.weight,
+    `"${r.zone.replace(/"/g, '""')}"`,
+    r.date
+  ]);
+  const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `recycla-records-${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function renderAll() {
+  renderDashboard();
+  renderAllRecords();
+  renderLeaderboard();
+}
+
+renderAll();

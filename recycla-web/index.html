@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recycla — Community Recycling Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar (Desktop) -->
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5" />
+            <path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12" />
+            <path d="m14 16-3 3 3 3" />
+            <path d="M8.293 13.596 7.196 9.5 3.1 10.598" />
+            <path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843" />
+            <path d="m13.378 9.633 4.096 1.098 1.097-4.096" />
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">Recycla</span>
+          <span class="brand-tag">Community Hub</span>
+        </div>
+      </div>
+
+      <nav class="nav-links">
+        <button class="nav-item active" data-view="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="records">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Records</span>
+        </button>
+        <button class="nav-item" data-view="leaderboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          <span>Leaderboard</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="eco-tip">
+          <span class="eco-tip-label">Monthly Goal</span>
+          <div class="eco-tip-progress">
+            <div class="eco-tip-bar" id="goalBar" style="width: 0%"></div>
+          </div>
+          <span class="eco-tip-text" id="goalText">0 / 500 kg</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="mobile-brand">
+            <span class="brand-name">Recycla</span>
+          </div>
+          <div>
+            <h1 class="page-title" id="pageTitle">Dashboard</h1>
+            <p class="page-subtitle">Greenwood Community Recycling Records</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-secondary" id="exportCsvBtn" title="Export records to CSV">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span class="hide-sm">Export</span>
+          </button>
+          <button class="btn btn-primary" id="openModalBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Log Recycling</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Dashboard View -->
+        <section id="view-dashboard" class="view active">
+          <!-- KPI Grid -->
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Total Recycled</span>
+                <span class="kpi-badge badge-green">kg</span>
+              </div>
+              <div class="kpi-value" id="kpiTotalWeight">0 kg</div>
+              <div class="kpi-meta" id="kpiRecordCount">0 logged drop-offs</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Active Households</span>
+                <span class="kpi-badge badge-blue">Community</span>
+              </div>
+              <div class="kpi-value" id="kpiHouseholds">0</div>
+              <div class="kpi-meta">Unique contributors</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Est. CO₂ Saved</span>
+                <span class="kpi-badge badge-teal">Impact</span>
+              </div>
+              <div class="kpi-value" id="kpiCo2">0 kg</div>
+              <div class="kpi-meta">~2.1 kg CO₂ per kg recycled</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Top Material</span>
+                <span class="kpi-badge badge-amber">Leading</span>
+              </div>
+              <div class="kpi-value" id="kpiTopMaterial">—</div>
+              <div class="kpi-meta" id="kpiTopMaterialWeight">0 kg collected</div>
+            </article>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="charts-grid">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Recent 7-Day Activity</h2>
+                  <p class="card-subtitle">Daily community recycling volume (kg)</p>
+                </div>
+              </div>
+              <div class="chart-container" id="weeklyChart" aria-label="Weekly recycling bar chart"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Material Breakdown</h2>
+                  <p class="card-subtitle">Share by recyclable category</p>
+                </div>
+              </div>
+              <div class="breakdown-list" id="materialBreakdown"></div>
+            </article>
+          </div>
+
+          <!-- Recent Records Preview -->
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Recent Drop-Offs</h2>
+                <p class="card-subtitle">Latest community recycling entries</p>
+              </div>
+              <button class="btn-link" id="viewAllRecordsBtn">View all →</button>
+            </div>
+            <div class="table-responsive">
+              <table class="records-table">
+                <thead>
+                  <tr>
+                    <th>Contributor</th>
+                    <th>Material</th>
+                    <th>Weight</th>
+                    <th>Zone</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody id="recentRecordsBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- Records View -->
+        <section id="view-records" class="view">
+          <article class="card">
+            <div class="filters-bar">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="searchInput" placeholder="Search contributor or zone..." aria-label="Search records" />
+              </div>
+              <div class="filter-controls">
+                <select id="materialFilter" aria-label="Filter by material">
+                  <option value="All">All Materials</option>
+                  <option value="Plastic">Plastic</option>
+                  <option value="Paper">Paper</option>
+                  <option value="Glass">Glass</option>
+                  <option value="Metal">Metal</option>
+                  <option value="E-Waste">E-Waste</option>
+                  <option value="Organic">Organic</option>
+                </select>
+                <select id="sortFilter" aria-label="Sort records">
+                  <option value="date-desc">Newest First</option>
+                  <option value="date-asc">Oldest First</option>
+                  <option value="weight-desc">Highest Weight</option>
+                  <option value="weight-asc">Lowest Weight</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="records-table">
+                <thead>
+                  <tr>
+                    <th>Contributor</th>
+                    <th>Material</th>
+                    <th>Weight</th>
+                    <th>Zone</th>
+                    <th>Date</th>
+                    <th class="text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="allRecordsBody"></tbody>
+              </table>
+            </div>
+            <div class="empty-state" id="recordsEmptyState" hidden>
+              <p>No recycling records match your filters.</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- Leaderboard View -->
+        <section id="view-leaderboard" class="view">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Community Leaderboard</h2>
+                <p class="card-subtitle">Top contributors by total recycled weight</p>
+              </div>
+            </div>
+            <div class="leaderboard-list" id="leaderboardList"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <button class="bottom-nav-item active" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="bottom-nav-item" data-view="records">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Records</span>
+      </button>
+      <button class="bottom-nav-item" data-view="leaderboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        <span>Leaders</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Log Recycling Modal -->
+  <div class="modal-backdrop" id="recordModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">Log Recycling Drop-Off</h2>
+        <button class="icon-btn" id="closeModalBtn" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="recordForm" class="modal-form">
+        <div class="form-group">
+          <label for="contributorInput">Contributor / Household</label>
+          <input type="text" id="contributorInput" required placeholder="e.g., Maya Lin (Apt 4B)" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="materialInput">Material</label>
+            <select id="materialInput" required>
+              <option value="Plastic">Plastic</option>
+              <option value="Paper">Paper</option>
+              <option value="Glass">Glass</option>
+              <option value="Metal">Metal</option>
+              <option value="E-Waste">E-Waste</option>
+              <option value="Organic">Organic</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="weightInput">Weight (kg)</label>
+            <input type="number" id="weightInput" required min="0.1" step="0.1" placeholder="e.g., 4.5" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="zoneInput">Drop-off Zone</label>
+            <select id="zoneInput" required>
+              <option value="North Hub">North Hub</option>
+              <option value="Central Park">Central Park</option>
+              <option value="East Market">East Market</option>
+              <option value="South Gate">South Gate</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="dateInput">Date</label>
+            <input type="date" id="dateInput" required />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
