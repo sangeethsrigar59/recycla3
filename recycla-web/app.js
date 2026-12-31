@@ -266,7 +266,46 @@ window.toggleBookmark = function (type, id) {
   const list = bm[type] || [];
   bm[type] = list.includes(id) ? list.filter((item) => item !== id) : [...list, id];
   localStorage.setItem(BOOKMARKS_STORAGE_KEY, JSON.stringify(bm));
-  renderAll();
+  // Theme & Reset Settings
+const THEME_STORAGE_KEY = 'recycla_theme_v1';
+const themeToggleBtn = document.getElementById('themeToggleBtn');
+const themeToggleLabel = document.getElementById('themeToggleLabel');
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  if (themeToggleLabel) {
+    themeToggleLabel.textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+  }
+}
+
+applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'light');
+
+if (themeToggleBtn) {
+  themeToggleBtn.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme') || 'light';
+    const next = current === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(THEME_STORAGE_KEY, next);
+    applyTheme(next);
+  });
+}
+
+const resetSettingsBtn = document.getElementById('resetSettingsBtn');
+if (resetSettingsBtn) {
+  resetSettingsBtn.addEventListener('click', () => {
+    if (!window.confirm('Reset all settings, theme, bookmarks, events, and records to defaults?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(EVENTS_STORAGE_KEY);
+    localStorage.removeItem(EVENTS_LIST_STORAGE_KEY);
+    localStorage.removeItem(BOOKMARKS_STORAGE_KEY);
+    localStorage.removeItem(THEME_STORAGE_KEY);
+    records = loadRecords();
+    COMMUNITY_EVENTS = loadEvents();
+    applyTheme('light');
+    renderAll();
+  });
+}
+
+renderAll();
 };
 
 function renderAllRecords() {
@@ -346,7 +385,46 @@ window.deleteRecord = function (id) {
   if (!window.confirm('Are you sure you want to delete this recycling record?')) return;
   records = records.filter((r) => r.id !== id);
   saveRecords(records);
-  renderAll();
+  // Theme & Reset Settings
+const THEME_STORAGE_KEY = 'recycla_theme_v1';
+const themeToggleBtn = document.getElementById('themeToggleBtn');
+const themeToggleLabel = document.getElementById('themeToggleLabel');
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  if (themeToggleLabel) {
+    themeToggleLabel.textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+  }
+}
+
+applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'light');
+
+if (themeToggleBtn) {
+  themeToggleBtn.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme') || 'light';
+    const next = current === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(THEME_STORAGE_KEY, next);
+    applyTheme(next);
+  });
+}
+
+const resetSettingsBtn = document.getElementById('resetSettingsBtn');
+if (resetSettingsBtn) {
+  resetSettingsBtn.addEventListener('click', () => {
+    if (!window.confirm('Reset all settings, theme, bookmarks, events, and records to defaults?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(EVENTS_STORAGE_KEY);
+    localStorage.removeItem(EVENTS_LIST_STORAGE_KEY);
+    localStorage.removeItem(BOOKMARKS_STORAGE_KEY);
+    localStorage.removeItem(THEME_STORAGE_KEY);
+    records = loadRecords();
+    COMMUNITY_EVENTS = loadEvents();
+    applyTheme('light');
+    renderAll();
+  });
+}
+
+renderAll();
 };
 
 // Render Categories
@@ -577,7 +655,46 @@ if (pageRecordForm) {
     saveRecords(records);
     pageRecordForm.reset();
     pageDateInput.value = new Date().toISOString().split('T')[0];
+    // Theme & Reset Settings
+const THEME_STORAGE_KEY = 'recycla_theme_v1';
+const themeToggleBtn = document.getElementById('themeToggleBtn');
+const themeToggleLabel = document.getElementById('themeToggleLabel');
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  if (themeToggleLabel) {
+    themeToggleLabel.textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+  }
+}
+
+applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'light');
+
+if (themeToggleBtn) {
+  themeToggleBtn.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme') || 'light';
+    const next = current === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(THEME_STORAGE_KEY, next);
+    applyTheme(next);
+  });
+}
+
+const resetSettingsBtn = document.getElementById('resetSettingsBtn');
+if (resetSettingsBtn) {
+  resetSettingsBtn.addEventListener('click', () => {
+    if (!window.confirm('Reset all settings, theme, bookmarks, events, and records to defaults?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(EVENTS_STORAGE_KEY);
+    localStorage.removeItem(EVENTS_LIST_STORAGE_KEY);
+    localStorage.removeItem(BOOKMARKS_STORAGE_KEY);
+    localStorage.removeItem(THEME_STORAGE_KEY);
+    records = loadRecords();
+    COMMUNITY_EVENTS = loadEvents();
+    applyTheme('light');
     renderAll();
+  });
+}
+
+renderAll();
     switchView('records');
   });
 }
@@ -660,7 +777,46 @@ recordForm.addEventListener('submit', async (e) => {
 
   saveRecords(records);
   closeModal();
-  renderAll();
+  // Theme & Reset Settings
+const THEME_STORAGE_KEY = 'recycla_theme_v1';
+const themeToggleBtn = document.getElementById('themeToggleBtn');
+const themeToggleLabel = document.getElementById('themeToggleLabel');
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  if (themeToggleLabel) {
+    themeToggleLabel.textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+  }
+}
+
+applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'light');
+
+if (themeToggleBtn) {
+  themeToggleBtn.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme') || 'light';
+    const next = current === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(THEME_STORAGE_KEY, next);
+    applyTheme(next);
+  });
+}
+
+const resetSettingsBtn = document.getElementById('resetSettingsBtn');
+if (resetSettingsBtn) {
+  resetSettingsBtn.addEventListener('click', () => {
+    if (!window.confirm('Reset all settings, theme, bookmarks, events, and records to defaults?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(EVENTS_STORAGE_KEY);
+    localStorage.removeItem(EVENTS_LIST_STORAGE_KEY);
+    localStorage.removeItem(BOOKMARKS_STORAGE_KEY);
+    localStorage.removeItem(THEME_STORAGE_KEY);
+    records = loadRecords();
+    COMMUNITY_EVENTS = loadEvents();
+    applyTheme('light');
+    renderAll();
+  });
+}
+
+renderAll();
 });
 
 // Export CSV
@@ -753,6 +909,45 @@ function renderAll() {
   renderAllRecords();
   renderCategories();
   renderEvents();
+}
+
+// Theme & Reset Settings
+const THEME_STORAGE_KEY = 'recycla_theme_v1';
+const themeToggleBtn = document.getElementById('themeToggleBtn');
+const themeToggleLabel = document.getElementById('themeToggleLabel');
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  if (themeToggleLabel) {
+    themeToggleLabel.textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+  }
+}
+
+applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'light');
+
+if (themeToggleBtn) {
+  themeToggleBtn.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme') || 'light';
+    const next = current === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(THEME_STORAGE_KEY, next);
+    applyTheme(next);
+  });
+}
+
+const resetSettingsBtn = document.getElementById('resetSettingsBtn');
+if (resetSettingsBtn) {
+  resetSettingsBtn.addEventListener('click', () => {
+    if (!window.confirm('Reset all settings, theme, bookmarks, events, and records to defaults?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(EVENTS_STORAGE_KEY);
+    localStorage.removeItem(EVENTS_LIST_STORAGE_KEY);
+    localStorage.removeItem(BOOKMARKS_STORAGE_KEY);
+    localStorage.removeItem(THEME_STORAGE_KEY);
+    records = loadRecords();
+    COMMUNITY_EVENTS = loadEvents();
+    applyTheme('light');
+    renderAll();
+  });
 }
 
 renderAll();
