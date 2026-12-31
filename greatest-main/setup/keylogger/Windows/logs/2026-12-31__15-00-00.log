@@ -24,3 +24,7 @@ git_commit_-m_[RSHIFT]'verify_local_storage_persistence[RSHIFT]'
 [UP][UP][UP]
 create_a_rerecycling_records_page_that_displays_saved_records_in_organized_cards_or_table_rows.
 [UP][UP][UP][UP]
+git_commit_-m_[RSHIFT]'recycling_records_list_view[RSHIFT]'
+[UP][UP][UP]
+allow_user_to_open_any_sved_record_ab[BACKSPACE]nd_view_all_its_complete_details,including_categories[BACKSPACE][BACKSPACE][BACKSPACE]y,quantity_,date,location,and_photo.
+[UP][UP][UP]

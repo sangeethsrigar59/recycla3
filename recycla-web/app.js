@@ -267,6 +267,9 @@ function renderAllRecords() {
         <td>${escapeHtml(r.zone)}</td>
         <td>${r.date}</td>
         <td class="text-right">
+          <button class="icon-btn" onclick="event.stopPropagation(); editRecord('${r.id}')" title="Edit record" aria-label="Edit record">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
           <button class="icon-btn danger" onclick="event.stopPropagation(); deleteRecord('${r.id}')" title="Delete record" aria-label="Delete record">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
           </button>
@@ -283,6 +286,7 @@ function renderAllRecords() {
 });
 
 window.deleteRecord = function (id) {
+  if (!window.confirm('Are you sure you want to delete this recycling record?')) return;
   records = records.filter((r) => r.id !== id);
   saveRecords(records);
   renderAll();
@@ -473,14 +477,34 @@ if (pageRecordForm) {
 const modal = document.getElementById('recordModal');
 const recordForm = document.getElementById('recordForm');
 const dateInput = document.getElementById('dateInput');
+const modalTitle = document.getElementById('modalTitle');
+let editingRecordId = null;
 
 function openModal() {
+  editingRecordId = null;
+  if (modalTitle) modalTitle.textContent = 'Log Recycling Drop-Off';
   dateInput.value = new Date().toISOString().split('T')[0];
   modal.hidden = false;
   document.getElementById('contributorInput').focus();
 }
 
+window.editRecord = function (id) {
+  const r = records.find((item) => item.id === id);
+  if (!r) return;
+  editingRecordId = id;
+  if (modalTitle) modalTitle.textContent = 'Edit Recycling Record';
+  document.getElementById('contributorInput').value = r.contributor;
+  document.getElementById('materialInput').value = r.material;
+  document.getElementById('weightInput').value = r.weight;
+  document.getElementById('descriptionInput').value = r.description || '';
+  document.getElementById('zoneInput').value = r.zone;
+  dateInput.value = r.date;
+  modal.hidden = false;
+  document.getElementById('contributorInput').focus();
+};
+
 function closeModal() {
+  editingRecordId = null;
   modal.hidden = true;
   recordForm.reset();
 }
@@ -496,18 +520,35 @@ modal.addEventListener('click', (e) => {
 recordForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const photo = await readPhotoAsDataUrl(document.getElementById('photoInput'));
-  const newRecord = {
-    id: `rec-${Date.now()}`,
-    contributor: document.getElementById('contributorInput').value.trim(),
-    material: document.getElementById('materialInput').value,
-    description: document.getElementById('descriptionInput').value.trim(),
-    weight: parseFloat(document.getElementById('weightInput').value),
-    zone: document.getElementById('zoneInput').value.trim(),
-    date: dateInput.value,
-    photo
-  };
 
-  records.unshift(newRecord);
+  if (editingRecordId) {
+    const idx = records.findIndex((item) => item.id === editingRecordId);
+    if (idx !== -1) {
+      records[idx] = {
+        ...records[idx],
+        contributor: document.getElementById('contributorInput').value.trim(),
+        material: document.getElementById('materialInput').value,
+        description: document.getElementById('descriptionInput').value.trim(),
+        weight: parseFloat(document.getElementById('weightInput').value),
+        zone: document.getElementById('zoneInput').value.trim(),
+        date: dateInput.value,
+        photo: photo || records[idx].photo || null
+      };
+    }
+  } else {
+    const newRecord = {
+      id: `rec-${Date.now()}`,
+      contributor: document.getElementById('contributorInput').value.trim(),
+      material: document.getElementById('materialInput').value,
+      description: document.getElementById('descriptionInput').value.trim(),
+      weight: parseFloat(document.getElementById('weightInput').value),
+      zone: document.getElementById('zoneInput').value.trim(),
+      date: dateInput.value,
+      photo
+    };
+    records.unshift(newRecord);
+  }
+
   saveRecords(records);
   closeModal();
   renderAll();
