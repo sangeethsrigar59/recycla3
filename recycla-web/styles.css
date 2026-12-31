@@ -649,6 +649,21 @@ body {
   color: var(--text-muted);
 }
 
+.record-thumb {
+  width: 36px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  vertical-align: middle;
+  margin-right: 8px;
+}
+
+.record-desc {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
 /* Modal */
 .modal-backdrop {
   position: fixed;

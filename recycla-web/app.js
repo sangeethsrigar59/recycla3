@@ -351,6 +351,20 @@ function renderEvents() {
   }).join('');
 }
 
+function readPhotoAsDataUrl(fileInput) {
+  return new Promise((resolve) => {
+    const file = fileInput && fileInput.files && fileInput.files[0];
+    if (!file) {
+      resolve(null);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => resolve(null);
+    reader.readAsDataURL(file);
+  });
+}
+
 // Add Record Page Form
 const pageRecordForm = document.getElementById('pageRecordForm');
 const pageDateInput = document.getElementById('pageDateInput');
@@ -358,15 +372,18 @@ if (pageDateInput) {
   pageDateInput.value = new Date().toISOString().split('T')[0];
 }
 if (pageRecordForm) {
-  pageRecordForm.addEventListener('submit', (e) => {
+  pageRecordForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const photo = await readPhotoAsDataUrl(document.getElementById('pagePhotoInput'));
     const newRecord = {
       id: `rec-${Date.now()}`,
       contributor: document.getElementById('pageContributorInput').value.trim(),
       material: document.getElementById('pageMaterialInput').value,
+      description: document.getElementById('pageDescriptionInput').value.trim(),
       weight: parseFloat(document.getElementById('pageWeightInput').value),
-      zone: document.getElementById('pageZoneInput').value,
-      date: pageDateInput.value
+      zone: document.getElementById('pageZoneInput').value.trim(),
+      date: pageDateInput.value,
+      photo
     };
     records.unshift(newRecord);
     saveRecords(records);
@@ -401,15 +418,18 @@ modal.addEventListener('click', (e) => {
   if (e.target === modal) closeModal();
 });
 
-recordForm.addEventListener('submit', (e) => {
+recordForm.addEventListener('submit', async (e) => {
   e.preventDefault();
+  const photo = await readPhotoAsDataUrl(document.getElementById('photoInput'));
   const newRecord = {
     id: `rec-${Date.now()}`,
     contributor: document.getElementById('contributorInput').value.trim(),
     material: document.getElementById('materialInput').value,
+    description: document.getElementById('descriptionInput').value.trim(),
     weight: parseFloat(document.getElementById('weightInput').value),
-    zone: document.getElementById('zoneInput').value,
-    date: dateInput.value
+    zone: document.getElementById('zoneInput').value.trim(),
+    date: dateInput.value,
+    photo
   };
 
   records.unshift(newRecord);
