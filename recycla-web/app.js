@@ -8,7 +8,7 @@ const MATERIAL_STYLES = {
   Glass: { color: '#0d9488', bg: '#ccfbf1' },
   Metal: { color: '#475569', bg: '#e2e8f0' },
   'E-Waste': { color: '#7c3aed', bg: '#ede9fe' },
-  Organic: { color: '#16a34a', bg: '#dcfce7' }
+  'Organic Waste': { color: '#16a34a', bg: '#dcfce7' }
 };
 
 const CATEGORY_INFO = [
@@ -17,7 +17,7 @@ const CATEGORY_INFO = [
   { name: 'Glass', desc: 'Rinsed glass bottles and jars (clear, green, and amber).' },
   { name: 'Metal', desc: 'Aluminum beverage cans, tin food cans, and clean foil.' },
   { name: 'E-Waste', desc: 'Old phones, chargers, batteries, and small electronics.' },
-  { name: 'Organic', desc: 'Yard trimmings, coffee grounds, and compostable food scraps.' }
+  { name: 'Organic Waste', desc: 'Yard trimmings, coffee grounds, and compostable food scraps.' }
 ];
 
 const COMMUNITY_EVENTS = [
@@ -39,7 +39,7 @@ function getSeedRecords() {
     { id: 'rec-2', contributor: 'Greenwood Cafe', material: 'Paper', weight: 28.0, zone: 'Central Park', date: fmt(1) },
     { id: 'rec-3', contributor: 'Carlos Mendez', material: 'Glass', weight: 15.5, zone: 'East Market', date: fmt(1) },
     { id: 'rec-4', contributor: 'Priya Nair', material: 'E-Waste', weight: 8.2, zone: 'North Hub', date: fmt(2) },
-    { id: 'rec-5', contributor: 'Oak St. Co-op', material: 'Organic', weight: 34.0, zone: 'South Gate', date: fmt(3) },
+    { id: 'rec-5', contributor: 'Oak St. Co-op', material: 'Organic Waste', weight: 34.0, zone: 'South Gate', date: fmt(3) },
     { id: 'rec-6', contributor: 'Liam O’Connor', material: 'Metal', weight: 19.6, zone: 'Central Park', date: fmt(4) },
     { id: 'rec-7', contributor: 'Maya Lin (Apt 4B)', material: 'Paper', weight: 9.5, zone: 'North Hub', date: fmt(5) },
     { id: 'rec-8', contributor: 'Elena Rostova', material: 'Plastic', weight: 14.2, zone: 'East Market', date: fmt(6) }
