@@ -1,5 +1,6 @@
 const STORAGE_KEY = 'recycla_community_records_v1';
 const EVENTS_STORAGE_KEY = 'recycla_events_rsvp_v1';
+const BOOKMARKS_STORAGE_KEY = 'recycla_bookmarks_v1';
 const MONTHLY_GOAL_KG = 500;
 
 const MATERIAL_STYLES = {
@@ -248,10 +249,31 @@ const searchInput = document.getElementById('searchInput');
 const materialFilter = document.getElementById('materialFilter');
 const sortFilter = document.getElementById('sortFilter');
 
+function getBookmarks() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(BOOKMARKS_STORAGE_KEY) || '{}');
+    return {
+      records: Array.isArray(raw.records) ? raw.records : [],
+      events: Array.isArray(raw.events) ? raw.events : []
+    };
+  } catch {
+    return { records: [], events: [] };
+  }
+}
+
+window.toggleBookmark = function (type, id) {
+  const bm = getBookmarks();
+  const list = bm[type] || [];
+  bm[type] = list.includes(id) ? list.filter((item) => item !== id) : [...list, id];
+  localStorage.setItem(BOOKMARKS_STORAGE_KEY, JSON.stringify(bm));
+  renderAll();
+};
+
 function renderAllRecords() {
   const query = searchInput.value.trim().toLowerCase();
   const mat = materialFilter.value;
   const sortBy = sortFilter.value;
+  const bm = getBookmarks();
 
   let filtered = records.filter((r) => {
     const matchesQuery =
@@ -260,7 +282,9 @@ function renderAllRecords() {
       (r.description && r.description.toLowerCase().includes(query)) ||
       r.zone.toLowerCase().includes(query) ||
       r.material.toLowerCase().includes(query);
-    const matchesMat = mat === 'All' || r.material === mat;
+    const matchesMat =
+      mat === 'All' ||
+      (mat === 'Saved' ? bm.records.includes(r.id) : r.material === mat);
     return matchesQuery && matchesMat;
   });
 
@@ -283,8 +307,9 @@ function renderAllRecords() {
 
   emptyState.hidden = true;
   tbody.innerHTML = filtered
-    .map(
-      (r) => `
+    .map((r) => {
+      const saved = bm.records.includes(r.id);
+      return `
       <tr class="record-row-clickable" onclick="openRecordDetail('${r.id}')">
         <td>
           ${r.photo ? `<img class="record-thumb" src="${r.photo}" alt="${escapeHtml(r.contributor)}" />` : ''}
@@ -296,6 +321,9 @@ function renderAllRecords() {
         <td>${escapeHtml(r.zone)}</td>
         <td>${r.date}</td>
         <td class="text-right">
+          <button class="icon-btn ${saved ? 'bookmarked' : ''}" onclick="event.stopPropagation(); toggleBookmark('records', '${r.id}')" title="${saved ? 'Remove bookmark' : 'Save / Bookmark'}" aria-label="Bookmark record">
+            <svg viewBox="0 0 24 24" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+          </button>
           <button class="icon-btn" onclick="event.stopPropagation(); editRecord('${r.id}')" title="Edit record" aria-label="Edit record">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
           </button>
@@ -304,8 +332,8 @@ function renderAllRecords() {
           </button>
         </td>
       </tr>
-    `
-    )
+    `;
+    })
     .join('');
 }
 
@@ -378,6 +406,7 @@ function renderEvents() {
   const grid = document.getElementById('eventsGrid');
   if (!grid) return;
   const rsvps = getRsvps();
+  const bm = getBookmarks();
 
   if (COMMUNITY_EVENTS.length === 0) {
     grid.innerHTML = '<p class="empty-state">No community events scheduled yet.</p>';
@@ -386,6 +415,7 @@ function renderEvents() {
 
   grid.innerHTML = COMMUNITY_EVENTS.map((ev) => {
     const joined = rsvps.includes(ev.id);
+    const saved = bm.events.includes(ev.id);
     return `
       <article class="event-card">
         <div class="event-top">
@@ -400,6 +430,9 @@ function renderEvents() {
         <div class="topbar-actions">
           <button class="btn ${joined ? 'btn-secondary' : 'btn-primary'}" onclick="toggleRsvp('${ev.id}')">
             ${joined ? 'Leave Event' : 'Join Event'}
+          </button>
+          <button class="icon-btn ${saved ? 'bookmarked' : ''}" onclick="toggleBookmark('events', '${ev.id}')" title="${saved ? 'Remove bookmark' : 'Save / Bookmark'}" aria-label="Bookmark event">
+            <svg viewBox="0 0 24 24" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
           </button>
           <button class="icon-btn danger" onclick="removeEvent('${ev.id}')" title="Remove event" aria-label="Remove event">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
