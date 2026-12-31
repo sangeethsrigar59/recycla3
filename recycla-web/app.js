@@ -229,6 +229,10 @@ function materialBadgeHtml(material) {
 function renderRecentRecords() {
   const tbody = document.getElementById('recentRecordsBody');
   const recent = [...records].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+  if (recent.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No recycling records yet. Click Log Recycling to add one.</td></tr>';
+    return;
+  }
   tbody.innerHTML = recent
     .map(
       (r) => `
