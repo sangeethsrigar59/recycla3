@@ -32,3 +32,7 @@ git_commit_-m_[RSHIFT]'add_a_detailed_view_modal[RSHIFT]'
 [UP][UP][UP]
 [CAPSLOCK]A[CAPSLOCK]dd_an_edit_button_to_update_a_record_and_a_delete_button_with_a_confirmation_popup_to_remove_it
 [UP][UP][UP]
+git_commit_-m_[RSHIFT]'implement_the_edit_record[RSHIFT]'
+[UP][UP][UP]
+[CAPSLOCK]A[CAPSLOCK]dd_a_search_bar_to_find_records_by_name[BACKSPACE]e,item,location_or_category
+[UP][UP][UP]

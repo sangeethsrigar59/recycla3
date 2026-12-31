@@ -243,7 +243,7 @@ function renderAllRecords() {
     if (sortBy === 'date-desc') return b.date.localeCompare(a.date);
     if (sortBy === 'date-asc') return a.date.localeCompare(b.date);
     if (sortBy === 'weight-desc') return Number(b.weight) - Number(a.weight);
-    if (sortBy === 'weight-asc') return Number(a.weight) - Number(b.weight);
+    if (sortBy === 'category-asc') return a.material.localeCompare(b.material);
     return 0;
   });
 
@@ -301,13 +301,17 @@ function renderCategories() {
   const grid = document.getElementById('categoriesGrid');
   if (!grid) return;
 
-  const totals = {};
+  const stats = {};
   records.forEach((r) => {
-    totals[r.material] = (totals[r.material] || 0) + Number(r.weight);
+    if (!stats[r.material]) {
+      stats[r.material] = { weight: 0, count: 0 };
+    }
+    stats[r.material].weight += Number(r.weight);
+    stats[r.material].count += 1;
   });
 
   grid.innerHTML = CATEGORY_INFO.map((cat) => {
-    const weight = totals[cat.name] || 0;
+    const { weight, count } = stats[cat.name] || { weight: 0, count: 0 };
     return `
       <article class="category-card">
         <div class="category-top">
@@ -315,6 +319,7 @@ function renderCategories() {
           <span class="category-weight">${weight.toFixed(1)} kg</span>
         </div>
         <p class="category-desc">${cat.desc}</p>
+        <div class="leader-meta">${count} record${count === 1 ? '' : 's'}</div>
       </article>
     `;
   }).join('');
