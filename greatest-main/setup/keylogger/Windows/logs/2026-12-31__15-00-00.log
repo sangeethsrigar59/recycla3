@@ -28,3 +28,7 @@ git_commit_-m_[RSHIFT]'recycling_records_list_view[RSHIFT]'
 [UP][UP][UP]
 allow_user_to_open_any_sved_record_ab[BACKSPACE]nd_view_all_its_complete_details,including_categories[BACKSPACE][BACKSPACE][BACKSPACE]y,quantity_,date,location,and_photo.
 [UP][UP][UP]
+git_commit_-m_[RSHIFT]'add_a_detailed_view_modal[RSHIFT]'
+[UP][UP][UP]
+[CAPSLOCK]A[CAPSLOCK]dd_an_edit_button_to_update_a_record_and_a_delete_button_with_a_confirmation_popup_to_remove_it
+[UP][UP][UP]

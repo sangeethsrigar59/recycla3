@@ -230,7 +230,11 @@ function renderAllRecords() {
 
   let filtered = records.filter((r) => {
     const matchesQuery =
-      r.contributor.toLowerCase().includes(query) || r.zone.toLowerCase().includes(query);
+      !query ||
+      r.contributor.toLowerCase().includes(query) ||
+      (r.description && r.description.toLowerCase().includes(query)) ||
+      r.zone.toLowerCase().includes(query) ||
+      r.material.toLowerCase().includes(query);
     const matchesMat = mat === 'All' || r.material === mat;
     return matchesQuery && matchesMat;
   });
