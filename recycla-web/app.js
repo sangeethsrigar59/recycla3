@@ -61,9 +61,12 @@ const views = document.querySelectorAll('.view');
 const pageTitle = document.getElementById('pageTitle');
 
 const VIEW_TITLES = {
-  dashboard: 'Dashboard',
+  home: 'Home',
+  'add-record': 'Add Record',
   records: 'Recycling Records',
-  leaderboard: 'Leaderboard'
+  categories: 'Categories',
+  events: 'Community Events',
+  about: 'About'
 };
 
 function switchView(viewName) {
@@ -73,7 +76,7 @@ function switchView(viewName) {
   views.forEach((v) => {
     v.classList.toggle('active', v.id === `view-${viewName}`);
   });
-  pageTitle.textContent = VIEW_TITLES[viewName] || 'Dashboard';
+  pageTitle.textContent = VIEW_TITLES[viewName] || 'Home';
 }
 
 navButtons.forEach((btn) => {
@@ -260,37 +263,113 @@ window.deleteRecord = function (id) {
   renderAll();
 };
 
-// Render Leaderboard
-function renderLeaderboard() {
+// Render Categories
+const CATEGORY_INFO = [
+  { name: 'Plastic', desc: 'Clean bottles, jugs, and rigid containers (PET #1, HDPE #2).' },
+  { name: 'Paper', desc: 'Cardboard boxes, office paper, newspapers, and magazines.' },
+  { name: 'Glass', desc: 'Rinsed glass bottles and jars (clear, green, and amber).' },
+  { name: 'Metal', desc: 'Aluminum beverage cans, tin food cans, and clean foil.' },
+  { name: 'E-Waste', desc: 'Old phones, chargers, batteries, and small electronics.' },
+  { name: 'Organic', desc: 'Yard trimmings, coffee grounds, and compostable food scraps.' }
+];
+
+function renderCategories() {
+  const grid = document.getElementById('categoriesGrid');
+  if (!grid) return;
+
   const totals = {};
   records.forEach((r) => {
-    const key = r.contributor.trim();
-    if (!totals[key]) {
-      totals[key] = { name: key, weight: 0, count: 0 };
-    }
-    totals[key].weight += Number(r.weight);
-    totals[key].count += 1;
+    totals[r.material] = (totals[r.material] || 0) + Number(r.weight);
   });
 
-  const sorted = Object.values(totals).sort((a, b) => b.weight - a.weight);
-  const container = document.getElementById('leaderboardList');
-
-  container.innerHTML = sorted
-    .map(
-      (item, idx) => `
-      <div class="leader-row">
-        <div class="leader-left">
-          <div class="leader-rank">${idx + 1}</div>
-          <div>
-            <div class="leader-name">${escapeHtml(item.name)}</div>
-            <div class="leader-meta">${item.count} drop-off${item.count === 1 ? '' : 's'}</div>
-          </div>
+  grid.innerHTML = CATEGORY_INFO.map((cat) => {
+    const weight = totals[cat.name] || 0;
+    return `
+      <article class="category-card">
+        <div class="category-top">
+          ${materialBadgeHtml(cat.name)}
+          <span class="category-weight">${weight.toFixed(1)} kg</span>
         </div>
-        <div class="leader-weight">${item.weight.toFixed(1)} kg</div>
-      </div>
-    `
-    )
-    .join('');
+        <p class="category-desc">${cat.desc}</p>
+      </article>
+    `;
+  }).join('');
+}
+
+// Render Community Events
+const EVENTS_STORAGE_KEY = 'recycla_events_rsvp_v1';
+const COMMUNITY_EVENTS = [
+  { id: 'evt-1', title: 'Neighborhood E-Waste Drive', date: '2027-01-10', time: '09:00 AM – 01:00 PM', zone: 'North Hub', desc: 'Bring old electronics, cables, and batteries for certified safe recycling.' },
+  { id: 'evt-2', title: 'Central Park Cleanup & Sort', date: '2027-01-18', time: '08:30 AM – 12:00 PM', zone: 'Central Park', desc: 'Volunteer cleanup followed by community sorting and weight logging.' },
+  { id: 'evt-3', title: 'Compost & Organic Workshop', date: '2027-01-25', time: '10:00 AM – 11:30 AM', zone: 'South Gate', desc: 'Learn home composting basics and pick up free starter bins.' }
+];
+
+function getRsvps() {
+  try {
+    return JSON.parse(localStorage.getItem(EVENTS_STORAGE_KEY) || '[]');
+  } catch {
+    return [];
+  }
+}
+
+window.toggleRsvp = function (eventId) {
+  const rsvps = getRsvps();
+  const next = rsvps.includes(eventId) ? rsvps.filter((id) => id !== eventId) : [...rsvps, eventId];
+  localStorage.setItem(EVENTS_STORAGE_KEY, JSON.stringify(next));
+  renderEvents();
+};
+
+function renderEvents() {
+  const grid = document.getElementById('eventsGrid');
+  if (!grid) return;
+  const rsvps = getRsvps();
+
+  grid.innerHTML = COMMUNITY_EVENTS.map((ev) => {
+    const joined = rsvps.includes(ev.id);
+    return `
+      <article class="event-card">
+        <div class="event-top">
+          <h3 class="card-title">${ev.title}</h3>
+        </div>
+        <div class="event-meta">
+          <span><strong>Date:</strong> ${ev.date} · ${ev.time}</span>
+          <span><strong>Location:</strong> ${ev.zone}</span>
+        </div>
+        <p class="event-desc">${ev.desc}</p>
+        <div>
+          <button class="btn ${joined ? 'btn-secondary' : 'btn-primary'}" onclick="toggleRsvp('${ev.id}')">
+            ${joined ? '✓ Attending' : 'Join Event'}
+          </button>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+// Add Record Page Form
+const pageRecordForm = document.getElementById('pageRecordForm');
+const pageDateInput = document.getElementById('pageDateInput');
+if (pageDateInput) {
+  pageDateInput.value = new Date().toISOString().split('T')[0];
+}
+if (pageRecordForm) {
+  pageRecordForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const newRecord = {
+      id: `rec-${Date.now()}`,
+      contributor: document.getElementById('pageContributorInput').value.trim(),
+      material: document.getElementById('pageMaterialInput').value,
+      weight: parseFloat(document.getElementById('pageWeightInput').value),
+      zone: document.getElementById('pageZoneInput').value,
+      date: pageDateInput.value
+    };
+    records.unshift(newRecord);
+    saveRecords(records);
+    pageRecordForm.reset();
+    pageDateInput.value = new Date().toISOString().split('T')[0];
+    renderAll();
+    switchView('records');
+  });
 }
 
 // Modal Logic
@@ -365,7 +444,8 @@ function escapeHtml(str) {
 function renderAll() {
   renderDashboard();
   renderAllRecords();
-  renderLeaderboard();
+  renderCategories();
+  renderEvents();
 }
 
 renderAll();
